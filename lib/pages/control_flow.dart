@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_application_1/css/control_flow_ui.dart';
 
 class ControlFlowPage extends StatelessWidget {
-  const ControlFlowPage({super.key});
+  const ControlFlowPage({required this.onLogout, super.key});
+
+  final VoidCallback onLogout;
 
   String _seragamUntukHari(int hari) {
     if (hari == DateTime.saturday ||
@@ -26,6 +29,10 @@ class ControlFlowPage extends StatelessWidget {
       hariIni: hariIni,
       hariKhusus: hariKhusus,
       seragam: seragam,
+      onLogout: onLogout,
+      onExit: () {
+        SystemNavigator.pop();
+      },
     );
   }
 }

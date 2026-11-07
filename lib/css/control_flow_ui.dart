@@ -5,12 +5,16 @@ class ControlFlowUi extends StatelessWidget {
     required this.hariIni,
     required this.hariKhusus,
     required this.seragam,
+    required this.onLogout,
+    required this.onExit,
     super.key,
   });
 
   final DateTime hariIni;
   final bool hariKhusus;
   final String seragam;
+  final VoidCallback onLogout;
+  final VoidCallback onExit;
 
   static const Color _purple = Color(0xFF7047EB);
   static const Color _ink = Color(0xFF27213D);
@@ -61,6 +65,18 @@ class ControlFlowUi extends StatelessWidget {
           'Control Flow',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Keluar dari aplikasi',
+            onPressed: onExit,
+            icon: const Icon(Icons.exit_to_app),
+          ),
+          IconButton(
+            tooltip: 'Log out',
+            onPressed: onLogout,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
       ),
       body: SafeArea(
         top: false,

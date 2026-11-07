@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/pages/control_flow.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -27,9 +26,7 @@ class _LoginPageState extends State<LoginPage> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     if (!_isRegistering) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const ControlFlowPage()),
-      );
+      Navigator.of(context).pushReplacementNamed<void, void>('/regist');
       return;
     }
 
@@ -142,9 +139,9 @@ class _LoginPageState extends State<LoginPage> {
                           border: Border.all(color: const Color(0xFFF0EDF7)),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF493879).withValues(
-                                alpha: 0.1,
-                              ),
+                              color: const Color(
+                                0xFF493879,
+                              ).withValues(alpha: 0.1),
                               blurRadius: 30,
                               offset: const Offset(0, 14),
                             ),

@@ -38,5 +38,13 @@ void main() {
 
     expect(find.text('Selamat Datang'), findsNothing);
     expect(find.text('Alur keputusan'), findsOneWidget);
+    expect(find.byTooltip('Keluar dari aplikasi'), findsOneWidget);
+    expect(find.byTooltip('Log out'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Log out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Selamat Datang'), findsOneWidget);
+    expect(find.text('Alur keputusan'), findsNothing);
   });
 }
