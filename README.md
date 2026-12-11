@@ -1,16 +1,23 @@
-# flutter_application_1
+# PMB Connect
 
-A new Flutter project.
+PMB Connect uses Flutter for the mobile/web client, Laravel 12 for a JSON REST
+API, Sanctum bearer tokens for API authentication, and MySQL for persistent
+data. Admissions files are stored on Laravel's private local disk and served
+only through an authenticated endpoint.
 
-## Getting Started
+## Backend setup
 
-This project is a starting point for a Flutter application.
+See [backend/README.md](./backend/README.md) for MySQL setup, Laravel commands,
+admin provisioning, API routes, and the development API URL.
 
-A few resources to get you started if this is your first Flutter project:
+## Flutter setup
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```powershell
+flutter pub get
+flutter run --dart-define=PMB_API_URL=http://127.0.0.1:8000/api/v1
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+For an Android emulator, use
+`--dart-define=PMB_API_URL=http://10.0.2.2:8000/api/v1`. For a physical phone,
+use the development computer's LAN IP and run Laravel with `--host=0.0.0.0`.
+Use HTTPS and restrict CORS origins before deploying outside local development.

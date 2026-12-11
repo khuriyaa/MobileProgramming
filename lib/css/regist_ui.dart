@@ -36,28 +36,30 @@ class RegistEntrance extends StatelessWidget {
 
 abstract final class RegistInputDecoration {
   static InputDecoration build({
+    required BuildContext context,
     required String label,
     required String hint,
     required IconData icon,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      prefixIcon: Icon(icon, color: RegistColors.purple),
+      prefixIcon: Icon(icon, color: colors.primary),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: colors.surfaceContainer,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: RegistColors.border),
+        borderSide: BorderSide(color: colors.outlineVariant),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: RegistColors.border),
+        borderSide: BorderSide(color: colors.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: RegistColors.purple, width: 1.5),
+        borderSide: BorderSide(color: colors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
@@ -98,6 +100,7 @@ class RegistFormField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       decoration: RegistInputDecoration.build(
+        context: context,
         label: label,
         hint: hint,
         icon: icon,
@@ -192,6 +195,7 @@ class RegistSectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
         Container(
@@ -199,13 +203,13 @@ class RegistSectionHeading extends StatelessWidget {
           height: 42,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: RegistColors.lightPurple,
+            color: colors.secondaryContainer,
             borderRadius: BorderRadius.circular(13),
           ),
           child: Text(
             number,
-            style: const TextStyle(
-              color: RegistColors.deepPurple,
+            style: TextStyle(
+              color: colors.onSecondaryContainer,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -217,8 +221,8 @@ class RegistSectionHeading extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: RegistColors.deepPurple,
+                style: TextStyle(
+                  color: colors.onSurface,
                   fontFamily: 'serif',
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
@@ -227,7 +231,7 @@ class RegistSectionHeading extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(color: Colors.black54, fontSize: 12),
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
               ),
             ],
           ),
@@ -244,11 +248,12 @@ class RegistSelectionCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final isValid = selected >= 3 && selected <= 4;
     return AnimatedContainer(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isValid ? const Color(0xFFE8F7F1) : RegistColors.lightPurple,
+        color: isValid ? colors.tertiaryContainer : colors.secondaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),
       duration: const Duration(milliseconds: 220),
@@ -257,7 +262,7 @@ class RegistSelectionCounter extends StatelessWidget {
         children: [
           Icon(
             isValid ? Icons.check_circle_outline : Icons.info_outline,
-            color: isValid ? const Color(0xFF27845D) : RegistColors.purple,
+            color: isValid ? colors.onTertiaryContainer : colors.primary,
             size: 19,
           ),
           const SizedBox(width: 9),
@@ -265,8 +270,8 @@ class RegistSelectionCounter extends StatelessWidget {
             '$selected dari 4 mata kuliah dipilih',
             style: TextStyle(
               color: isValid
-                  ? const Color(0xFF216B4D)
-                  : RegistColors.deepPurple,
+                  ? colors.onTertiaryContainer
+                  : colors.onSecondaryContainer,
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
@@ -291,15 +296,16 @@ class RegistSelectableCourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return AnimatedContainer(
       margin: const EdgeInsets.only(bottom: 10),
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFFFFF1F5) : Colors.white,
+        color: selected ? colors.secondaryContainer : colors.surfaceContainer,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: selected ? RegistColors.rose : RegistColors.border,
+          color: selected ? colors.primary : colors.outlineVariant,
           width: selected ? 1.4 : 1,
         ),
         boxShadow: selected
@@ -315,13 +321,13 @@ class RegistSelectableCourseCard extends StatelessWidget {
       child: CheckboxListTile(
         value: selected,
         onChanged: (value) => onChanged(value ?? false),
-        activeColor: RegistColors.rose,
+        activeColor: colors.primary,
         controlAffinity: ListTileControlAffinity.leading,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         title: Text(
           course['name']!,
-          style: const TextStyle(
-            color: RegistColors.deepPurple,
+          style: TextStyle(
+            color: colors.onSurface,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -330,7 +336,7 @@ class RegistSelectableCourseCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 5),
           child: Text(
             '${course['code']} • ${course['credits']} • ${course['time']}',
-            style: const TextStyle(color: Colors.black54, height: 1.4),
+            style: TextStyle(color: colors.onSurfaceVariant, height: 1.4),
           ),
         ),
       ),
@@ -345,25 +351,23 @@ class RegistNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5EEFC),
+        color: colors.secondaryContainer,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE6D9F3)),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, color: RegistColors.purple),
+          Icon(Icons.info_outline_rounded, color: colors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: RegistColors.deepPurple,
-                height: 1.4,
-              ),
+              style: TextStyle(color: colors.onSecondaryContainer, height: 1.4),
             ),
           ),
         ],

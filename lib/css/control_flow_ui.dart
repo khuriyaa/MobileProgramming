@@ -6,6 +6,7 @@ class ControlFlowUi extends StatelessWidget {
     required this.hariKhusus,
     required this.seragam,
     required this.onLogout,
+    required this.onToggleTheme,
     required this.onExit,
     super.key,
   });
@@ -14,13 +15,10 @@ class ControlFlowUi extends StatelessWidget {
   final bool hariKhusus;
   final String seragam;
   final VoidCallback onLogout;
+  final VoidCallback onToggleTheme;
   final VoidCallback onExit;
 
   static const Color _purple = Color(0xFF7047EB);
-  static const Color _ink = Color(0xFF27213D);
-  static const Color _muted = Color(0xFF827C94);
-  static const Color _canvas = Color(0xFFF7F5FC);
-
   String _namaHari(int hari) {
     const hariDalamMinggu = [
       'Senin',
@@ -54,11 +52,13 @@ class ControlFlowUi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDarkMode = colorScheme.brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: _canvas,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: _canvas,
-        foregroundColor: _ink,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
         elevation: 0,
         centerTitle: false,
         title: const Text(
@@ -66,6 +66,13 @@ class ControlFlowUi extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
+          IconButton(
+            tooltip: isDarkMode
+                ? 'Aktifkan tema terang'
+                : 'Aktifkan tema gelap',
+            onPressed: onToggleTheme,
+            icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode),
+          ),
           IconButton(
             tooltip: 'Keluar dari aplikasi',
             onPressed: onExit,
@@ -85,25 +92,28 @@ class ControlFlowUi extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHero(hariIni),
+              _buildHero(hariIni, colorScheme),
               const SizedBox(height: 28),
-              const Text(
+              Text(
                 'Alur keputusan',
                 style: TextStyle(
-                  color: _ink,
+                  color: colorScheme.onSurface,
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Ikuti kondisi untuk melihat seragam yang dipilih.',
-                style: TextStyle(color: _muted, fontSize: 13),
+                style: TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 18),
-              _buildFlowDiagram(hariKhusus, seragam),
+              _buildFlowDiagram(hariKhusus, seragam, colorScheme),
               const SizedBox(height: 18),
-              _buildRuleNote(),
+              _buildRuleNote(colorScheme),
             ],
           ),
         ),
@@ -111,7 +121,7 @@ class ControlFlowUi extends StatelessWidget {
     );
   }
 
-  Widget _buildHero(DateTime hariIni) {
+  Widget _buildHero(DateTime hariIni, ColorScheme colors) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -200,17 +210,21 @@ class ControlFlowUi extends StatelessWidget {
     );
   }
 
-  Widget _buildFlowDiagram(bool hariKhusus, String seragam) {
+  Widget _buildFlowDiagram(
+    bool hariKhusus,
+    String seragam,
+    ColorScheme colors,
+  ) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surfaceContainer,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFECE8F5)),
+        border: Border.all(color: colors.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF33245E).withValues(alpha: 0.04),
+            color: colors.shadow.withValues(alpha: 0.12),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),
@@ -221,10 +235,10 @@ class ControlFlowUi extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1EDFF),
+              color: colors.secondaryContainer,
               borderRadius: BorderRadius.circular(30),
             ),
-            child: const Text(
+            child: Text(
               'MULAI',
               style: TextStyle(
                 color: _purple,
@@ -234,16 +248,16 @@ class ControlFlowUi extends StatelessWidget {
               ),
             ),
           ),
-          _buildConnector(),
+          _buildConnector(colors),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9F7FF),
+              color: colors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE6DFFF)),
+              border: Border.all(color: colors.outlineVariant),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Icon(Icons.help_outline_rounded, color: _purple, size: 21),
                 SizedBox(height: 6),
@@ -251,7 +265,7 @@ class ControlFlowUi extends StatelessWidget {
                   'Hari ini Senin, Sabtu, atau Minggu?',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: _ink,
+                    color: colors.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -269,6 +283,7 @@ class ControlFlowUi extends StatelessWidget {
                   isActive: hariKhusus,
                   accent: const Color(0xFFE76878),
                   icon: Icons.checkroom_rounded,
+                  colors: colors,
                 ),
               ),
               const SizedBox(width: 10),
@@ -279,27 +294,32 @@ class ControlFlowUi extends StatelessWidget {
                   isActive: !hariKhusus,
                   accent: const Color(0xFF495064),
                   icon: Icons.checkroom_rounded,
+                  colors: colors,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 13),
-          _buildConnector(),
+          _buildConnector(colors),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
-              color: const Color(0xFFEEF9F3),
+              color: colors.tertiaryContainer,
               borderRadius: BorderRadius.circular(30),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.flag_rounded, color: Color(0xFF31966A), size: 16),
+                Icon(
+                  Icons.flag_rounded,
+                  color: colors.onTertiaryContainer,
+                  size: 16,
+                ),
                 SizedBox(width: 7),
                 Text(
                   'SELESAI',
                   style: TextStyle(
-                    color: Color(0xFF27845C),
+                    color: colors.onTertiaryContainer,
                     fontSize: 10,
                     letterSpacing: 1,
                     fontWeight: FontWeight.w800,
@@ -313,7 +333,7 @@ class ControlFlowUi extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8F6FC),
+              color: colors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -323,8 +343,8 @@ class ControlFlowUi extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Hasil hari ini: $seragam',
-                    style: const TextStyle(
-                      color: _ink,
+                    style: TextStyle(
+                      color: colors.onSurface,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -344,19 +364,20 @@ class ControlFlowUi extends StatelessWidget {
     required bool isActive,
     required Color accent,
     required IconData icon,
+    required ColorScheme colors,
   }) {
     return Column(
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           decoration: BoxDecoration(
-            color: isActive ? accent : const Color(0xFFF2F0F6),
+            color: isActive ? accent : colors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: isActive ? Colors.white : _muted,
+              color: isActive ? Colors.white : colors.onSurfaceVariant,
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.6,
@@ -369,12 +390,14 @@ class ControlFlowUi extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 91),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: BoxDecoration(
-            color: isActive ? accent.withValues(alpha: 0.08) : Colors.white,
+            color: isActive
+                ? accent.withValues(alpha: 0.08)
+                : colors.surfaceContainer,
             borderRadius: BorderRadius.circular(15),
             border: Border.all(
               color: isActive
                   ? accent.withValues(alpha: 0.42)
-                  : const Color(0xFFECE9F1),
+                  : colors.outlineVariant,
               width: isActive ? 1.5 : 1,
             ),
           ),
@@ -387,18 +410,18 @@ class ControlFlowUi extends StatelessWidget {
                 answer,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: isActive ? accent : _ink,
+                  color: isActive ? accent : colors.onSurface,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               if (isActive) ...[
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Pilihan hari ini',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: _muted,
+                    color: colors.onSurfaceVariant,
                     fontSize: 9,
                     fontWeight: FontWeight.w500,
                   ),
@@ -411,30 +434,33 @@ class ControlFlowUi extends StatelessWidget {
     );
   }
 
-  Widget _buildConnector() {
+  Widget _buildConnector(ColorScheme colors) {
     return Container(
       width: 2,
       height: 18,
       margin: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFD9D1EF),
+        color: colors.outlineVariant,
         borderRadius: BorderRadius.circular(2),
       ),
     );
   }
 
-  Widget _buildRuleNote() {
+  Widget _buildRuleNote(ColorScheme colors) {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E9),
+        color: colors.secondaryContainer,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFF4E8C9)),
+        border: Border.all(color: colors.outlineVariant),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lightbulb_outline_rounded, color: Color(0xFFC58B24)),
+          Icon(
+            Icons.lightbulb_outline_rounded,
+            color: colors.onSecondaryContainer,
+          ),
           SizedBox(width: 11),
           Expanded(
             child: Text(
@@ -442,7 +468,7 @@ class ControlFlowUi extends StatelessWidget {
               'seragam merah putih. Selain hari tersebut, gunakan seragam '
               'hitam putih.',
               style: TextStyle(
-                color: Color(0xFF66563A),
+                color: colors.onSecondaryContainer,
                 fontSize: 12,
                 height: 1.5,
               ),

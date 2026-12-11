@@ -147,7 +147,7 @@ class _LoginUIState extends State<LoginUI> with SingleTickerProviderStateMixin {
 															border: Border.all(color: const Color(0xFFF0EDF7)),
 															boxShadow: [
 																BoxShadow(
-																	color: const Color(0xFF493879).withOpacity(0.08),
+																	color: const Color(0xFF493879).withValues(alpha: 0.08),
 																	blurRadius: 30,
 																	offset: const Offset(0, 14),
 																),
@@ -243,7 +243,7 @@ class _LoginUIState extends State<LoginUI> with SingleTickerProviderStateMixin {
 																			borderRadius: BorderRadius.circular(15),
 																			boxShadow: [
 																				BoxShadow(
-																					color: _purple.withOpacity(0.25),
+																					color: _purple.withValues(alpha: 0.25),
 																					blurRadius: 16,
 																					offset: const Offset(0, 7),
 																				),
@@ -360,7 +360,7 @@ class _LoginUIState extends State<LoginUI> with SingleTickerProviderStateMixin {
 		return InputDecoration(
 			hintText: hint,
 			hintStyle: TextStyle(color: Colors.blueGrey.shade300, fontSize: 13),
-			prefixIcon: Icon(icon, color: _purple.withOpacity(0.75), size: 20),
+			prefixIcon: Icon(icon, color: _purple.withValues(alpha: 0.75), size: 20),
 			suffixIcon: suffix,
 			filled: true,
 			fillColor: const Color(0xFFFAF9FC),

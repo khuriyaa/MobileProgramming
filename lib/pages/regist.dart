@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/css/regist_ui.dart';
 
 class RegistPage extends StatefulWidget {
-  const RegistPage({super.key});
+  const RegistPage({required this.onToggleTheme, super.key});
+
+  final VoidCallback onToggleTheme;
 
   @override
   State<RegistPage> createState() => _RegistPageState();
@@ -98,12 +100,34 @@ class _RegistPageState extends State<RegistPage> {
     }
     if (!isFormValid) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Data mahasiswa berhasil dikirim'),
-        behavior: SnackBarBehavior.floating,
+    Navigator.of(context).pushReplacementNamed<void, void>('/control-flow');
+  }
+
+  Future<void> _confirmBackToLogin() async {
+    final navigator = Navigator.of(context);
+    final shouldReturnToLogin = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Konfirmasi kembali'),
+        content: const Text(
+          'Apakah Anda yakin ingin kembali ke halaman awal atau halaman login? '
+          'Data pendaftaran yang belum dikirim akan hilang.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Ya, ke halaman login'),
+          ),
+        ],
       ),
     );
+
+    if (!mounted || shouldReturnToLogin != true) return;
+    navigator.pushNamedAndRemoveUntil<void>('/', (route) => false);
   }
 
   String? _requiredValidator(String? value) {
@@ -115,25 +139,32 @@ class _RegistPageState extends State<RegistPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDarkMode = colors.brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: RegistColors.background,
+      backgroundColor: colors.surface,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: RegistColors.deepPurple,
-        foregroundColor: Colors.white,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
         elevation: 0,
         title: const Text(
           'Pendaftaran Mahasiswa',
           style: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
         ),
         actions: [
+          IconButton(
+            tooltip: isDarkMode
+                ? 'Aktifkan tema terang'
+                : 'Aktifkan tema gelap',
+            onPressed: widget.onToggleTheme,
+            icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode),
+          ),
           TextButton.icon(
-            onPressed: () => Navigator.of(
-              context,
-            ).pushNamedAndRemoveUntil<void>('/', (route) => false),
+            onPressed: _confirmBackToLogin,
             icon: const Icon(Icons.arrow_back_rounded),
             label: const Text('Kembali ke login'),
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            style: TextButton.styleFrom(foregroundColor: colors.primary),
           ),
           const SizedBox(width: 12),
         ],
@@ -305,8 +336,8 @@ class _RegistPageState extends State<RegistPage> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: RegistColors.purple,
-                        foregroundColor: Colors.white,
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.onPrimary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -328,6 +359,7 @@ class _RegistPageState extends State<RegistPage> {
       value: _gender,
       isExpanded: true,
       decoration: RegistInputDecoration.build(
+        context: context,
         label: 'Jenis kelamin',
         hint: 'Pilih jenis kelamin',
         icon: Icons.wc_outlined,
