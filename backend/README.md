@@ -58,7 +58,16 @@ flutter run --dart-define=PMB_API_URL=http://10.0.2.2:8000/api/v1
 ```
 
 For a physical device, use the computer's LAN IP, allow port 8000 through the
-local firewall, and set `PMB_API_URL` accordingly. Set `CORS_ALLOWED_ORIGINS`
+local firewall, and set `PMB_API_URL` accordingly (for example,
+`http://192.168.1.10:8000/api/v1`). `127.0.0.1` on the phone refers to the
+phone itself. Plain HTTP is allowed in Android debug builds only. An installable
+release APK must use a publicly reachable HTTPS API URL, supplied at build time:
+
+```powershell
+flutter build apk --release --dart-define=PMB_API_URL=https://api.example.com/api/v1
+```
+
+Replace the example URL with the deployed API URL. Set `CORS_ALLOWED_ORIGINS`
 to the exact web-app origin(s); use HTTPS and a production web server when
 deploying.
 

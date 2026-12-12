@@ -84,8 +84,9 @@ class LaravelPmbApi implements PmbApi {
            (baseUrl ??
                    const String.fromEnvironment(
                      'PMB_API_URL',
-                     defaultValue: 'http://127.0.0.1:8000/api/v1',
+                     defaultValue: '',
                    ))
+               .trim()
                .replaceFirst(RegExp(r'/$'), ''),
        _client = client ?? http.Client(),
        _secureStorage = secureStorage ?? const FlutterSecureStorage();
@@ -391,6 +392,12 @@ class LaravelPmbApi implements PmbApi {
     Uri uri, {
     Map<String, dynamic>? body,
   }) async {
+    if (_baseUrl.isEmpty) {
+      throw const PmbApiException(
+        'URL API belum dikonfigurasi. Atur PMB_API_URL ke alamat backend yang dapat diakses perangkat ini.',
+      );
+    }
+
     final headers = <String, String>{'Accept': 'application/json'};
     if (body != null) headers['Content-Type'] = 'application/json';
     if (_token != null) headers['Authorization'] = 'Bearer $_token';
